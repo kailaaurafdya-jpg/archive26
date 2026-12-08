@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Us, lately</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f4f2;
+      --surface: #ffffff;
+      --surface-soft: #f0ebe8;
+      --text: #1f191b;
+      --muted: #6c6165;
+      --accent: #6e2336;
+      --accent-hover: #531726;
+      --accent-soft: rgba(110, 35, 54, 0.08);
+      --border: #e5ddd9;
+      --danger: #a61c2e;
+      --shadow: 0 8px 24px rgba(31, 25, 27, 0.05);
+      --shadow-hover: 0 14px 32px rgba(31, 25, 27, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #120e10;
+      --surface: #1b1518;
+      --surface-soft: #251d21;
+      --text: #f5eff1;
+      --muted: #a99b9f;
+      --accent: #d46a84;
+      --accent-hover: #e27f97;
+      --accent-soft: rgba(212, 106, 132, 0.14);
+      --border: #31262b;
+      --danger: #f87171;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 18px 96px;
+      letter-spacing: -0.005em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, .media-date {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .title-group {
+      flex: 1 1 320px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      outline: none;
+      border-radius: 8px;
+    }
+
+    .title-group h1[contenteditable="true"]:focus {
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      margin: -2px -8px;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-top: 8px;
+      max-width: 500px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    button.danger:hover:not(:disabled) {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(166, 28, 46, 0.08);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding: 0 6px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      padding: 64px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state h2 {
+      font-size: 1.65rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 420px;
+      margin: 0 auto 22px;
+      line-height: 1.65;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .gallery {
+        gap: 22px;
+      }
+    }
+
+    .memory-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .media-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      overflow: hidden;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .media-frame img,
+    .media-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .memory-card:hover .media-frame img {
+      transform: scale(1.02);
+    }
+
+    .media-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 9px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      background: rgba(18, 14, 16, 0.72);
+      color: #ffffff;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .card-edit-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .media-warning {
+      position: absolute;
+      inset: auto 0 0 0;
+      font-size: 0.72rem;
+      color: #ffffff;
+      background: rgba(166, 28, 46, 0.9);
+      padding: 5px 8px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .media-frame img,
+    .media-frame video,
+    .lightbox-stage img,
+    .lightbox-stage video {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+    }
+
+    .memory-body {
+      padding: 15px 17px 17px;
+      border-top: 1px solid var(--border);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .media-date {
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .media-caption {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.55;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 10, 12, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .modal h2 {
+      font-size: 1.55rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .preview-box {
+      border: 1px dashed var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .preview-box img,
+    .preview-box video {
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 10px;
+      object-fit: contain;
+      display: none;
+      margin: 0 auto;
+    }
+
+    .preview-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 8, 0.94);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 840px;
+      width: 100%;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .lightbox-stage img,
+    .lightbox-stage video {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 14px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .lightbox-date {
+      display: inline-block;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1rem;
+      font-style: italic;
+      color: #e6a4b4;
+      margin-bottom: 4px;
+    }
+
+    .lightbox-caption {
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      color: #f4ecee;
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-group">
+        <h1 id="albumTitle" spellcheck="false">Us, lately</h1>
+        <p class="description">And everything in between.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="openAddBtn" style="display: none;">+ Add Memory</button>
+        <button type="button" id="authToggleBtn">Login</button>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <span id="itemCount">0 memories saved</span>
+      <span id="syncStatus">Connecting...</span>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <h2>Nothing here yet</h2>
+      <p id="emptyDesc">Visitors can view this archive. Unlock to add your first photo or video.</p>
+      <button type="button" class="primary" id="emptyAddBtn" style="display: none;">+ Add Memory</button>
+    </div>
+
+    <section class="gallery" id="gallery"></section>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width: 370px;">
+      <h2>Unlock Archive</h2>
+      <div class="field">
+        <label for="pinInput">PIN</label>
+        <input type="password" id="pinInput" placeholder="••••••" autocomplete="off">
+        <div class="field-note">Only ala and alaf can add, edit, or delete memories.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelPinBtn">Cancel</button>
+        <button type="button" class="primary" id="submitPinBtn">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="memoryModal">
+    <div class="modal">
+      <h2 id="modalTitle">Add Memory</h2>
+
+      <div id="mediaSelectors">
+        <div class="field">
+          <label for="mediaFile">Photo or Video</label>
+          <input type="file" id="mediaFile" accept="image/*,video/*">
+          <div class="field-note">Choose a photo or video file. Photos are compressed automatically.</div>
+        </div>
+
+        <div class="field">
+          <label for="mediaUrl">Or Direct Link</label>
+          <input type="url" id="mediaUrl" placeholder="https://example.com/photo.jpg or clip.mp4">
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <img id="previewImg" alt="Preview">
+        <video id="previewVideo" controls playsinline></video>
+        <div class="preview-status" id="previewStatus">Select a photo, video, or direct link</div>
+      </div>
+
+      <div class="field">
+        <label for="memoryDate">Date</label>
+        <input type="date" id="memoryDate">
+      </div>
+
+      <div class="field">
+        <label for="memoryCaption">Caption</label>
+        <textarea id="memoryCaption" rows="3" placeholder="A short note about this moment..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelModalBtn">Cancel</button>
+        <button type="button" class="primary" id="saveMemoryBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <div class="lightbox-stage" id="lightboxStage"></div>
+      <div class="lightbox-date" id="lightboxDate"></div>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <div class="lightbox-actions">
+        <button type="button" class="btn-sm" id="lightboxEditBtn" style="display: none;">Edit</button>
+        <button type="button" class="btn-sm danger" id="lightboxDeleteBtn" style="display: none;">Delete</button>
+        <button type="button" class="btn-sm" id="closeLightboxBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://kkdtnbbwyqwbzzgggkvx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_hY61dfKldXiApyV4uF4f0g_C6IWXWx5";
+    const STORAGE_BUCKET = "album-photos";
+
+    const COUPLE_PIN = "041026";
+    const SESSION_KEY = "couple_unlocked_v1";
+    const DEFAULT_TITLE = "Us, lately";
+
+    const FALLBACK_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+        <rect width="800" height="800" fill="#f0ebe8"/>
+        <path d="M400 435 C330 390 295 345 325 310 C348 283 382 300 400 323 C418 300 452 283 475 310 C505 345 470 390 400 435 Z" fill="#6e2336"/>
+        <text x="400" y="510" text-anchor="middle" fill="#6c6165" font-family="sans-serif" font-size="22" font-weight="500">Unable to load media</text>
+      </svg>`
+    );
+
+    let state = {
+      title: DEFAULT_TITLE,
+      items: []
+    };
+
+    let isUnlocked = sessionStorage.getItem(SESSION_KEY) === "1";
+    let editingId = null;
+    let activeLightboxItem = null;
+    let currentMediaType = "photo";
+    let pendingFile = null;
+    let pendingObjectUrl = null;
+    let pendingUrl = "";
+    let isPreviewValid = false;
+
+    const albumTitle = document.getElementById("albumTitle");
+    const itemCount = document.getElementById("itemCount");
+    const syncStatus = document.getElementById("syncStatus");
+    const emptyState = document.getElementById("emptyState");
+    const emptyDesc = document.getElementById("emptyDesc");
+    const gallery = document.getElementById("gallery");
+    const authToggleBtn = document.getElementById("authToggleBtn");
+
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const cancelPinBtn = document.getElementById("cancelPinBtn");
+    const submitPinBtn = document.getElementById("submitPinBtn");
+
+    const memoryModal = document.getElementById("memoryModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const mediaSelectors = document.getElementById("mediaSelectors");
+    const mediaFile = document.getElementById("mediaFile");
+    const mediaUrl = document.getElementById("mediaUrl");
+    const previewImg = document.getElementById("previewImg");
+    const previewVideo = document.getElementById("previewVideo");
+    const previewStatus = document.getElementById("previewStatus");
+    const memoryDate = document.getElementById("memoryDate");
+    const memoryCaption = document.getElementById("memoryCaption");
+
+    const openAddBtn = document.getElementById("openAddBtn");
+    const emptyAddBtn = document.getElementById("emptyAddBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const saveMemoryBtn = document.getElementById("saveMemoryBtn");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxStage = document.getElementById("lightboxStage");
+    const lightboxDate = document.getElementById("lightboxDate");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxEditBtn = document.getElementById("lightboxEditBtn");
+    const lightboxDeleteBtn = document.getElementById("lightboxDeleteBtn");
+    const closeLightboxBtn = document.getElementById("closeLightboxBtn");
+    const toastEl = document.getElementById("toast");
+
+    const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    function syncSystemTheme() {
+      document.documentElement.setAttribute("data-theme", systemThemeQuery.matches ? "dark" : "light");
+    }
+    syncSystemTheme();
+    if (systemThemeQuery.addEventListener) {
+      systemThemeQuery.addEventListener("change", syncSystemTheme);
+    } else if (systemThemeQuery.addListener) {
+      systemThemeQuery.addListener(syncSystemTheme);
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target && e.target.closest("img, video")) {
+        e.preventDefault();
+        showToast("Saving media is disabled");
+      }
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      if (e.target && (e.target.tagName === "IMG" || e.target.tagName === "VIDEO")) {
+        e.preventDefault();
+      }
+    });
+
+    function isSupabaseConfigured() {
+      return (
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("GANTI-DENGAN-PROJECT-ID") &&
+        SUPABASE_ANON_KEY.length > 15 &&
+        !SUPABASE_ANON_KEY.includes("GANTI-DENGAN-ANON-KEY")
+      );
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function clearPendingObjectUrl() {
+      if (pendingObjectUrl) {
+        URL.revokeObjectURL(pendingObjectUrl);
+        pendingObjectUrl = null;
+      }
+    }
+
+    function detectMediaTypeFromFileOrUrl(file, urlStr) {
+      if (file) {
+        if (file.type && file.type.startsWith("video/")) return "video";
+        if (/\.(mp4|webm|mov|ogg|m4v)$/i.test(file.name || "")) return "video";
+        return "photo";
+      }
+      if (urlStr && /\.(mp4|webm|mov|ogg|m4v)(\?|#|$)/i.test(urlStr)) {
+        return "video";
+      }
+      return "photo";
+    }
+
+    function detectMediaType(item) {
+      if (item.media_type === "video" || item.type === "video") return "video";
+      const src = String(item.src || "").toLowerCase();
+      if (/\.(mp4|webm|mov|ogg|m4v)(\?|#|$)/.test(src)) return "video";
+      return "photo";
+    }
+
+    function applyLockUI() {
+      openAddBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      emptyAddBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      albumTitle.contentEditable = isUnlocked ? "true" : "false";
+      authToggleBtn.textContent = isUnlocked ? "Lock" : "Login";
+      emptyDesc.textContent = isUnlocked
+        ? "Click + Add Memory to upload a photo or video into Us, lately."
+        : "Visitors can view this archive. Unlock to add your first photo or video.";
+      render();
+    }
+
+    authToggleBtn.addEventListener("click", () => {
+      if (isUnlocked) {
+        isUnlocked = false;
+        sessionStorage.removeItem(SESSION_KEY);
+        applyLockUI();
+        showToast("Locked");
+      } else {
+        pinInput.value = "";
+        pinModal.classList.add("open");
+        setTimeout(() => pinInput.focus(), 50);
+      }
+    });
+
+    function verifyPin() {
+      if (pinInput.value === COUPLE_PIN) {
+        isUnlocked = true;
+        sessionStorage.setItem(SESSION_KEY, "1");
+        pinModal.classList.remove("open");
+        applyLockUI();
+        showToast("Unlocked");
+      } else {
+        showToast("Incorrect PIN");
+      }
+    }
+
+    cancelPinBtn.addEventListener("click", () => pinModal.classList.remove("open"));
+    pinModal.addEventListener("click", (e) => {
+      if (e.target === pinModal) pinModal.classList.remove("open");
+    });
+    submitPinBtn.addEventListener("click", verifyPin);
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPin();
+    });
+
+    function sbHeaders(extra = {}) {
+      return {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        ...extra
+      };
+    }
+
+    async function apiSaveTitle(title) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/album_meta`, {
+        method: "POST",
+        headers: sbHeaders({
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        }),
+        body: JSON.stringify({ id: 1, title })
+      });
+      if (!res.ok) throw new Error("Failed to save title");
+    }
+
+    async function apiFetchPhotos() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=*&order=created_at.desc`, {
+        headers: sbHeaders()
+      });
+      if (!res.ok) throw new Error("Failed to load archive");
+      return await res.json();
+    }
+
+    async function compressImageBlob(file, maxWidth = 1080, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (blob) => (blob ? resolve(blob) : reject(new Error("Failed to compress photo"))),
+              "image/jpeg",
+              quality
+            );
+          };
+          img.onerror = () => reject(new Error("Invalid image file"));
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to convert file"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function uploadStorageObject(blob, contentType, ext) {
+      const path = `public/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+        method: "POST",
+        headers: sbHeaders({
+          "Content-Type": contentType,
+          "x-upsert": "true"
+        }),
+        body: blob
+      });
+      if (!res.ok) {
+        let detail = "";
+        try {
+          const errJson = await res.json();
+          detail = errJson.message || errJson.error || "";
+        } catch {
+          detail = await res.text();
+        }
+        throw new Error(detail || `Upload failed (${res.status})`);
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+    }
+
+    async function apiUploadMedia(file, mediaType) {
+      if (mediaType === "video") {
+        const mime = file.type || "video/mp4";
+        const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        return await uploadStorageObject(file, mime, ext);
+      }
+      const compressed = await compressImageBlob(file, 960, 0.78);
+      return await uploadStorageObject(compressed, "image/jpeg", "jpg");
+    }
+
+    async function apiInsertPhoto(payload) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/photos`, {
+        method: "POST",
+        headers: sbHeaders({
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        }),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || "Failed to save memory");
+      }
+      const rows = await res.json();
+      return rows[0];
+    }
+
+    async function apiUpdatePhoto(id, payload) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: sbHeaders({
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        }),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Failed to update memory");
+    }
+
+    async function apiDeletePhoto(id) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: sbHeaders()
+      });
+      if (!res.ok) throw new Error("Failed to delete memory");
+    }
+
+    async function saveTitleChanges() {
+      if (!isUnlocked) return;
+      const nextTitle = albumTitle.textContent.trim() || DEFAULT_TITLE;
+      albumTitle.textContent = nextTitle;
+      state.title = nextTitle;
+      document.title = nextTitle;
+      if (!isSupabaseConfigured()) return;
+      try {
+        await apiSaveTitle(nextTitle);
+        syncStatus.textContent = "Saved online";
+        showToast("Title saved");
+      } catch (_) {
+        showToast("Failed to save title");
+      }
+    }
+
+    albumTitle.addEventListener("blur", saveTitleChanges);
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function resetPreview() {
+      previewImg.pause?.();
+      previewVideo.pause();
+      previewImg.removeAttribute("src");
+      previewVideo.removeAttribute("src");
+      previewVideo.load();
+      previewImg.style.display = "none";
+      previewVideo.style.display = "none";
+    }
+
+    function setPreview(src, mediaType, statusText, valid) {
+      isPreviewValid = valid;
+      saveMemoryBtn.disabled = !valid;
+      previewStatus.textContent = statusText;
+      resetPreview();
+
+      if (!src) return;
+      if (mediaType === "video") {
+        previewVideo.src = src;
+        previewVideo.style.display = "block";
+      } else {
+        previewImg.src = src;
+        previewImg.style.display = "block";
+      }
+    }
+
+    mediaFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      clearPendingObjectUrl();
+      pendingFile = file;
+      pendingUrl = "";
+      mediaUrl.value = "";
+      currentMediaType = detectMediaTypeFromFileOrUrl(file, "");
+      pendingObjectUrl = URL.createObjectURL(file);
+      setPreview(
+        pendingObjectUrl,
+        currentMediaType,
+        currentMediaType === "video" ? "Video ready to upload" : "Photo ready to upload",
+        true
+      );
+    });
+
+    let urlDebounce = null;
+    function testUrlPreview(rawUrl) {
+      clearTimeout(urlDebounce);
+      const clean = rawUrl.trim();
+      pendingUrl = "";
+      if (!clean) {
+        if (!pendingFile) {
+          setPreview("", "photo", "Select a photo, video, or direct link", false);
+        }
+        return;
+      }
+
+      pendingFile = null;
+      mediaFile.value = "";
+      clearPendingObjectUrl();
+
+      const guessedType = detectMediaTypeFromFileOrUrl(null, clean);
+      setPreview("", guessedType, "Checking link...", false);
+
+      urlDebounce = setTimeout(() => {
+        if (guessedType === "video") {
+          const probeVideo = document.createElement("video");
+          probeVideo.preload = "metadata";
+          probeVideo.onloadedmetadata = () => {
+            currentMediaType = "video";
+            pendingUrl = clean;
+            setPreview(clean, "video", "Video link ready", true);
+          };
+          probeVideo.onerror = () => {
+            pendingUrl = "";
+            setPreview("", "video", "Unable to load video from link", false);
+          };
+          probeVideo.src = clean;
+        } else {
+          const probeImg = new Image();
+          probeImg.onload = () => {
+            currentMediaType = "photo";
+            pendingUrl = clean;
+            setPreview(clean, "photo", "Photo link ready", true);
+          };
+          probeImg.onerror = () => {
+            pendingUrl = "";
+            setPreview("", "photo", "Unable to load photo from link", false);
+          };
+          probeImg.src = clean;
+        }
+      }, 300);
+    }
+
+    mediaUrl.addEventListener("input", () => testUrlPreview(mediaUrl.value));
+
+    function openAddModal() {
+      if (!isUnlocked) {
+        showToast("Unlock first");
+        return;
+      }
+      editingId = null;
+      modalTitle.textContent = "Add Memory";
+      mediaSelectors.style.display = "block";
+      currentMediaType = "photo";
+      mediaFile.value = "";
+      mediaUrl.value = "";
+      pendingFile = null;
+      pendingUrl = "";
+      clearPendingObjectUrl();
+      memoryDate.value = new Date().toISOString().slice(0, 10);
+      memoryCaption.value = "";
+      setPreview("", "photo", "Select a photo, video, or direct link", false);
+      memoryModal.classList.add("open");
+    }
+
+    function openEditModal(item) {
+      if (!isUnlocked) {
+        showToast("Unlock first");
+        return;
+      }
+      editingId = item.id;
+      modalTitle.textContent = "Edit Details";
+      mediaSelectors.style.display = "none";
+      memoryDate.value = item.date || "";
+      memoryCaption.value = item.caption || "";
+      setPreview(item.src, detectMediaType(item), "Current media", true);
+      memoryModal.classList.add("open");
+    }
+
+    function closeMemoryModal() {
+      memoryModal.classList.remove("open");
+      previewVideo.pause();
+      clearPendingObjectUrl();
+    }
+
+    openAddBtn.addEventListener("click", openAddModal);
+    emptyAddBtn.addEventListener("click", openAddModal);
+    cancelModalBtn.addEventListener("click", closeMemoryModal);
+    memoryModal.addEventListener("click", (e) => {
+      if (e.target === memoryModal) closeMemoryModal();
+    });
+
+    saveMemoryBtn.addEventListener("click", async () => {
+      if (!isUnlocked) {
+        showToast("Unlock first");
+        return;
+      }
+      if (!isPreviewValid) {
+        showToast("Select a file or valid media link first");
+        return;
+      }
+
+      saveMemoryBtn.disabled = true;
+      saveMemoryBtn.textContent = "Saving...";
+
+      try {
+        const dateVal = memoryDate.value || null;
+        const captionVal = memoryCaption.value.trim();
+
+        if (editingId) {
+          if (isSupabaseConfigured()) {
+            await apiUpdatePhoto(editingId, { date: dateVal, caption: captionVal });
+          }
+          state.items = state.items.map((item) =>
+            item.id === editingId ? { ...item, date: dateVal, caption: captionVal } : item
+          );
+          showToast("Updated");
+        } else {
+          let finalSrc = pendingUrl;
+
+          if (pendingFile) {
+            if (isSupabaseConfigured()) {
+              try {
+                finalSrc = await apiUploadMedia(pendingFile, currentMediaType);
+              } catch (_) {
+                if (currentMediaType === "video") {
+                  throw new Error("Video upload failed. Check Storage bucket permissions.");
+                }
+                const smallBlob = await compressImageBlob(pendingFile, 760, 0.72);
+                finalSrc = await blobToDataUrl(smallBlob);
+              }
+            } else {
+              if (currentMediaType === "video") {
+                finalSrc = URL.createObjectURL(pendingFile);
+              } else {
+                const smallBlob = await compressImageBlob(pendingFile, 760, 0.72);
+                finalSrc = await blobToDataUrl(smallBlob);
+              }
+            }
+          }
+
+          const payload = {
+            src: finalSrc,
+            date: dateVal,
+            caption: captionVal,
+            created_at: Date.now()
+          };
+
+          if (isSupabaseConfigured()) {
+            const created = await apiInsertPhoto(payload);
+            state.items.unshift(created);
+          } else {
+            state.items.unshift({ id: String(Date.now()), ...payload });
+          }
+
+          showToast(currentMediaType === "video" ? "Video added" : "Photo added");
+        }
+
+        render();
+        closeMemoryModal();
+      } catch (err) {
+        showToast(err.message || "Failed to save");
+      } finally {
+        saveMemoryBtn.disabled = false;
+        saveMemoryBtn.textContent = "Save";
+      }
+    });
+
+    function openLightboxForItem(item, currentSrc) {
+      activeLightboxItem = item;
+      const mediaType = detectMediaType(item);
+      lightboxStage.innerHTML = "";
+
+      if (mediaType === "video") {
+        const vid = document.createElement("video");
+        vid.src = currentSrc || item.src;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.playsinline = true;
+        vid.controlsList = "nodownload";
+        vid.disablePictureInPicture = true;
+        lightboxStage.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        img.src = currentSrc || item.src || FALLBACK_SVG;
+        img.alt = item.caption || "Memory";
+        img.draggable = false;
+        lightboxStage.appendChild(img);
+      }
+
+      const formatted = formatDate(item.date);
+      lightboxDate.textContent = formatted;
+      lightboxDate.style.display = formatted ? "inline-block" : "none";
+      lightboxCaption.textContent = item.caption || "";
+      lightboxCaption.style.display = item.caption ? "block" : "none";
+      lightboxEditBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      lightboxDeleteBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      lightbox.classList.add("open");
+    }
+
+    function closeLightbox() {
+      const vid = lightboxStage.querySelector("video");
+      if (vid) {
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.load();
+      }
+      lightbox.classList.remove("open");
+    }
+
+    lightboxEditBtn.addEventListener("click", () => {
+      if (!activeLightboxItem || !isUnlocked) return;
+      const itemToEdit = activeLightboxItem;
+      closeLightbox();
+      openEditModal(itemToEdit);
+    });
+
+    lightboxDeleteBtn.addEventListener("click", async () => {
+      if (!activeLightboxItem || !isUnlocked) return;
+      if (!confirm("Delete this memory from Us, lately?")) return;
+      const idToDelete = activeLightboxItem.id;
+      lightboxDeleteBtn.disabled = true;
+      try {
+        if (isSupabaseConfigured()) {
+          await apiDeletePhoto(idToDelete);
+        }
+        state.items = state.items.filter((item) => item.id !== idToDelete);
+        activeLightboxItem = null;
+        closeLightbox();
+        render();
+        showToast("Deleted");
+      } catch (_) {
+        showToast("Failed to delete");
+      } finally {
+        lightboxDeleteBtn.disabled = false;
+      }
+    });
+
+    function render() {
+      albumTitle.textContent = state.title || DEFAULT_TITLE;
+      document.title = state.title || DEFAULT_TITLE;
+      const total = state.items.length;
+      itemCount.textContent = `${total} ${total === 1 ? "memory" : "memories"} saved`;
+      gallery.innerHTML = "";
+
+      if (!total) {
+        emptyState.style.display = "block";
+        gallery.style.display = "none";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      gallery.style.display = "grid";
+
+      const sorted = [...state.items].sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+
+      sorted.forEach((item) => {
+        const mediaType = detectMediaType(item);
+        const card = document.createElement("article");
+        card.className = "memory-card";
+
+        const frame = document.createElement("div");
+        frame.className = "media-frame";
+
+        const warningEl = document.createElement("div");
+        warningEl.className = "media-warning";
+        warningEl.textContent = "Unable to load media";
+        warningEl.style.display = "none";
+
+        let activeSrc = item.src || FALLBACK_SVG;
+
+        if (mediaType === "video") {
+          const badge = document.createElement("span");
+          badge.className = "media-badge";
+          badge.textContent = "Video";
+          frame.appendChild(badge);
+
+          const vid = document.createElement("video");
+          vid.src = item.src;
+          vid.muted = true;
+          vid.playsinline = true;
+          vid.preload = "metadata";
+          vid.draggable = false;
+          vid.controlsList = "nodownload";
+          vid.onerror = () => {
+            warningEl.style.display = "block";
+          };
+          frame.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = item.src || FALLBACK_SVG;
+          img.alt = item.caption || "Memory";
+          img.loading = "lazy";
+          img.draggable = false;
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = FALLBACK_SVG;
+            activeSrc = FALLBACK_SVG;
+            warningEl.style.display = "block";
+          };
+          frame.appendChild(img);
+        }
+
+        frame.addEventListener("click", () => openLightboxForItem(item, activeSrc));
+
+        if (isUnlocked) {
+          const quickEditBtn = document.createElement("button");
+          quickEditBtn.type = "button";
+          quickEditBtn.className = "card-edit-btn";
+          quickEditBtn.textContent = "Edit";
+          quickEditBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openEditModal(item);
+          });
+          frame.appendChild(quickEditBtn);
+        }
+
+        frame.appendChild(warningEl);
+
+        const body = document.createElement("div");
+        body.className = "memory-body";
+
+        const formattedDate = formatDate(item.date);
+        if (formattedDate) {
+          const dateEl = document.createElement("div");
+          dateEl.className = "media-date";
+          dateEl.textContent = formattedDate;
+          body.appendChild(dateEl);
+        }
+
+        if (item.caption) {
+          const captionEl = document.createElement("p");
+          captionEl.className = "media-caption";
+          captionEl.textContent = item.caption;
+          body.appendChild(captionEl);
+        }
+
+        card.append(frame, body);
+        gallery.appendChild(card);
+      });
+    }
+
+    closeLightboxBtn.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeMemoryModal();
+        pinModal.classList.remove("open");
+      }
+    });
+
+    async function loadAll() {
+      if (!isSupabaseConfigured()) {
+        syncStatus.textContent = "Local preview";
+        applyLockUI();
+        return;
+      }
+
+      syncStatus.textContent = "Syncing...";
+      try {
+        const items = await apiFetchPhotos();
+        state.title = DEFAULT_TITLE;
+        state.items = Array.isArray(items) ? items : [];
+        applyLockUI();
+        syncStatus.textContent = "Synced";
+      } catch (err) {
+        syncStatus.textContent = "Offline";
+        applyLockUI();
+        showToast(err.message || "Failed to load");
+      }
+    }
+
+    applyLockUI();
+    loadAll();
+  </script>
+</body>
+</html>
